@@ -336,7 +336,7 @@ class ProductTemplate(models.Model):
 
                     # -- para los combos cuando vienen varios productos
                     stock_real_subproducto = int(int(
-                        self.env['product.product'].search([('id', '=', product_id)]).stock_real) / product_quantity)
+                        self.env['product.product'].search([('id', '=', product_id)]).stock_real) / product_quantity) if product_quantity else 0
 
                     stock_exclusivas_subproducto = self.env['product.product'].search(
                         [('id', '=', product_id)]).stock_exclusivas

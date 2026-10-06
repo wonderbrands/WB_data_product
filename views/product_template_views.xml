@@ -15,7 +15,7 @@
                 <!-- Agrega campos a la página Inventario -->
                 <xpath expr="//group[@name='group_lots_and_weight']" position="after">
                     <!-- MEDIDAS DE PRODUCTO -->
-                    <group string="Medidas de Producto">
+                    <group string="Medidas de Producto" name="medidas_producto">
                         <label for="product_length"/>
                         <div class="o_row" name="product_length">
                             <field name="product_length"/>
@@ -40,12 +40,11 @@
                         <div class="o_row" name="product_volume">
                             <field name="product_volume"/>
                         </div>
-                        <field name="packages_number"/>
                     </group>
                 </xpath>
                 <xpath expr="//group[@name='group_lots_and_weight']" position="after">
                     <!-- MEDIDAS DE EMPAQUE -->
-                    <group string="Medidas de Empaque">
+                    <group string="Medidas de Empaque" name="medidas_empaque">
                         <label for="packing_length"/>
                         <div class="o_row" name="packing_length">
                             <field name="packing_length"/>
@@ -76,6 +75,8 @@
                             <field name="data_averages_updated_by"/>
                         </div>
 
+                        <field name="packages_number"/>
+
                     </group>
                 </xpath>
                 <!-- Agrega campos a la pagina Información General -->
@@ -92,8 +93,6 @@
                         <field name="internal_category"/>
                         <field name="sub_category_id"/>
                         <field name="brand"/>
-                        <field name="status"/>
-                        <field name="substatus"/>
                     </group>
 
                     <group string="Costos" invisible="context.get('product.product', True)">
