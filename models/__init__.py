@@ -9,3 +9,4 @@ from . import mrp_bom_line
 from . import skus_control
 from . import product_responsible
 from . import product_product
+from . import product_category

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <function model="product.category" name="_wb_sync_catalog_security"/>
+</odoo>

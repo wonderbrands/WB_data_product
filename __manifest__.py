@@ -53,6 +53,7 @@
         
         # asignacion de permisos del CSV
         'security/ir.model.access.csv',
+        'security/catalog_security_sync.xml',
         
         # catálogos de datos
         #'data/internal.category.csv',

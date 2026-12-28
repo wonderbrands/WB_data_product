@@ -14,6 +14,14 @@
         <field name="implied_ids" eval="[(4, ref('WB_data_product.group_status_product_readonly'))]"/>
     </record>
 
+    <!-- Solo los integrantes de este grupo pueden crear, editar y eliminar
+         marcas (product.brand), categorías internas (internal.category),
+         subcategorías internas (internal.subcategory) y categorías de producto (product.category).
+         Lectura y selección siguen abiertas a base.group_user. -->
+    <record id="group_product_catalog_creator" model="res.groups">
+        <field name="name">Administrar marcas, categorías y subcategorías de producto</field>
+    </record>
+
     <record id="group_product_responsible_view" model="res.groups">
         <field name="name">Ver Pestaña de Responsables de Producto</field>
         <field name="category_id" ref="base.module_category_inventory_inventory"/>
