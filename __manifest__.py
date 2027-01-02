@@ -44,6 +44,7 @@
                 'WB_data_sale_order',
                 #'WB_data_stock', # No se usara por ahora en v18. Pendiente analizar si se requiere
                 'mrp',
+                'kits_users_role',
                 ],
 
     # always loaded

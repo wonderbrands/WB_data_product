@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data noupdate="0">
+    <data noupdate="1">
         <record id="demo_internal_subcategory_1" model="internal.subcategory">
             <field name="name">Subcategoría de Prueba 1</field>
             <field name="description">Registro de prueba para la Sub categoría interna del producto</field>

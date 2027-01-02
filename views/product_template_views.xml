@@ -90,15 +90,21 @@
                                options="{'no_create': True}"
                                domain="[('type', 'in', ['owner', 'both'])]"/>
 
-                        <field name="internal_category"/>
-                        <field name="sub_category_id"/>
-                        <field name="brand"/>
+                        <field name="internal_category"
+                               options="{'no_create': True, 'no_create_edit': True}"/>
+                        <field name="sub_category_id"
+                               options="{'no_create': True, 'no_create_edit': True}"/>
+                        <field name="brand"
+                               options="{'no_create': True, 'no_create_edit': True}"/>
                     </group>
 
                     <group string="Costos" invisible="context.get('product.product', True)">
                         <field name="previous_cost" widget='monetary'/>
 
                     </group>
+                </xpath>
+                <xpath expr="//field[@name='categ_id']" position="attributes">
+                    <attribute name="options">{'no_create': True, 'no_create_edit': True}</attribute>
                 </xpath>
                 <notebook>
                     <!-- Agrega una nueva página al formulario llamada Logística -->
@@ -182,7 +188,8 @@
             <field name="arch" type="xml">
                 <list string="Subcategorías Internas" editable="bottom">
                     <field name="name"/>
-                    <field name="category_id"/>
+                    <field name="category_id"
+                           options="{'no_create': True, 'no_create_edit': True}"/>
                     <field name="description"/>
                 </list>
             </field>
@@ -196,7 +203,8 @@
                     <sheet>
                         <group>
                             <field name="name"/>
-                            <field name="category_id"/>
+                            <field name="category_id"
+                                   options="{'no_create': True, 'no_create_edit': True}"/>
                             <field name="description"/>
                         </group>
                     </sheet>

@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 
+import ast
+from lxml import etree
+
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, tagged
 
@@ -126,3 +129,106 @@ class TestProductCatalogSecurity(TransactionCase):
         sudo_cat = self.env['product.category'].sudo().create({'name': 'Sudo Cat'})
         sudo_cat.sudo().write({'name': 'Sudo Cat Edited'})
         sudo_cat.sudo().unlink()
+
+    def test_05_product_views_disable_inline_create_for_catalog_fields(self):
+        for model_name in ('product.template', 'product.product'):
+            arch = self.env[model_name].get_view(view_type='form')['arch']
+            doc = etree.fromstring(arch)
+            for fname in ('internal_category', 'sub_category_id', 'brand', 'categ_id'):
+                nodes = doc.xpath(f"//field[@name='{fname}']")
+                self.assertTrue(nodes, f"{model_name} form view missing field {fname}")
+                has_no_create = False
+                for node in nodes:
+                    opts_raw = node.get('options')
+                    if opts_raw:
+                        opts = ast.literal_eval(opts_raw)
+                        if opts.get('no_create') is True and opts.get('no_create_edit') is True:
+                            has_no_create = True
+                            break
+                self.assertTrue(
+                    has_no_create,
+                    f"{model_name}.{fname} must disable inline create/create_edit",
+                )
+
+        for view_type in ('list', 'form'):
+            subcat_arch = self.env['internal.subcategory'].get_view(view_type=view_type)['arch']
+            subcat_doc = etree.fromstring(subcat_arch)
+            cat_nodes = subcat_doc.xpath("//field[@name='category_id']")
+            self.assertTrue(cat_nodes, f"internal.subcategory {view_type} missing category_id")
+            opts = ast.literal_eval(cat_nodes[0].get('options') or '{}')
+            self.assertTrue(opts.get('no_create'))
+            self.assertTrue(opts.get('no_create_edit'))
+
+        inv_config = self.env.ref('stock.menu_stock_config_settings')
+        for menu_xmlid in (
+            'WB_data_product.menu_internal_category',
+            'WB_data_product.menu_internal_subcategory',
+            'WB_data_product.menu_product_brand',
+        ):
+            menu = self.env.ref(menu_xmlid)
+            self.assertEqual(menu.parent_id, inv_config)
+
+    def test_06_kits_role_hide_delete_exception_for_catalog_models(self):
+        auth_role_user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Role Auth Catalog User',
+            'login': 'test_role_auth_catalog@wonderbrands.test',
+            'email': 'test_role_auth_catalog@wonderbrands.test',
+            'groups_id': [(6, 0, [self.base_user_group.id])],
+        })
+        normal_role_user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Role Normal User',
+            'login': 'test_role_normal@wonderbrands.test',
+            'email': 'test_role_normal@wonderbrands.test',
+            'groups_id': [(6, 0, [self.base_user_group.id])],
+        })
+
+        ops_role = self.env['user.role'].sudo().create({
+            'name': 'Test Ops Global Hide Delete',
+            'hide_delete': True,
+            'is_readonly': False,
+            'group_ids': [(6, 0, [self.base_user_group.id])],
+            'user_ids': [(6, 0, [auth_role_user.id, normal_role_user.id])],
+        })
+        cat_role = self.env['user.role'].sudo().create({
+            'name': 'Test Catalog Creator Role',
+            'hide_delete': False,
+            'is_readonly': False,
+            'group_ids': [(6, 0, [self.catalog_group.id])],
+        })
+        cat_role.write({'user_ids': [(4, auth_role_user.id)]})
+
+        role_proxy_auth = self.env['user.role'].with_user(auth_role_user)
+        for model_name in ('internal.category', 'internal.subcategory'):
+            self.assertFalse(
+                role_proxy_auth.get_button_hide_rules(model_name)['hide_delete'],
+                f"get_button_hide_rules should allow delete on {model_name} for catalog creator",
+            )
+            self.assertFalse(
+                role_proxy_auth.get_hidden_buttons(model_name)['hide_delete'],
+                f"get_hidden_buttons should allow delete on {model_name} for catalog creator",
+            )
+            self.assertTrue(
+                self.env[model_name].with_user(auth_role_user).has_access('unlink'),
+                f"ACL should allow unlink on {model_name} for catalog creator",
+            )
+
+        for model_name in ('product.brand', 'product.category', 'product.template', 'product.product', 'sale.order'):
+            self.assertTrue(role_proxy_auth.get_button_hide_rules(model_name)['hide_delete'])
+            self.assertTrue(role_proxy_auth.get_hidden_buttons(model_name)['hide_delete'])
+
+        role_proxy_normal = self.env['user.role'].with_user(normal_role_user)
+        for model_name in ('internal.category', 'internal.subcategory'):
+            self.assertTrue(role_proxy_normal.get_button_hide_rules(model_name)['hide_delete'])
+            self.assertFalse(self.env[model_name].with_user(normal_role_user).has_access('unlink'))
+
+        int_cat_model = self.env['ir.model']._get('internal.category')
+        self.env['hide.button'].sudo().create({
+            'user_role_id': ops_role.id,
+            'model_id': int_cat_model.id,
+            'hide_delete': True,
+        })
+        self.assertTrue(role_proxy_auth.get_button_hide_rules('internal.category')['hide_delete'])
+        self.assertFalse(role_proxy_auth.get_button_hide_rules('internal.subcategory')['hide_delete'])
+
+        ops_role.sudo().write({'is_readonly': True})
+        self.assertTrue(role_proxy_auth.get_button_hide_rules('internal.subcategory')['hide_delete'])

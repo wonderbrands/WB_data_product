@@ -10,3 +10,4 @@ from . import skus_control
 from . import product_responsible
 from . import product_product
 from . import product_category
+from . import user_role
